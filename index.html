@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dear365">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="dear365.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Dear365｜日日有你</title>
@@ -75,6 +75,19 @@ h2{font:500 21px/1.2 "Noto Serif TC",serif;margin:0 0 12px}
 @keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
 .starbtn{border:1.5px solid var(--gold);background:transparent;color:#a3803f;border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px}
 .starbtn.on{background:linear-gradient(135deg,#fbecc8,#efe3ff);color:#6b5326}
+.cback img.bimg{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.inner.img{background:var(--fi) center/cover no-repeat}
+.inner .veil{position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.15) 0,rgba(255,255,255,.05) 30%,rgba(253,251,255,.55) 55%,rgba(253,251,255,.8) 100%);pointer-events:none}
+.inner>*:not(.veil){position:relative;z-index:1}
+.inner.img .quote{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:14px;padding:12px 16px}
+.inner.img .cname,.inner.img .badge{text-shadow:0 0 6px #fff,0 0 2px #fff}
+.design{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.design .dbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.design .thumb{width:70px;aspect-ratio:5/8;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line);background:#fdfbff}
+.design .thumb img,.design .thumb svg{width:100%;height:100%;object-fit:cover;display:block}
+.design .btn{min-height:40px;padding:8px 12px;font-size:14px}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-weight:500}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+#drawAct{justify-content:center;margin-top:-6px}
 @media (prefers-reduced-motion:reduce){.card,.fc{transition:none}.SSR .inner::after,.slot.SSR::after,.halo{animation:none}.halo{opacity:.85;scale:1}.spark{display:none}}
 /* buttons, forms */
 .btn{border:0;border-radius:14px;padding:12px 18px;min-height:46px;background:var(--acc);color:#fff;font-weight:700}
@@ -124,6 +137,7 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
     <div class="chips" id="drawChips"></div>
     <div class="stage" id="stage"></div>
     <p class="hint" id="hint"></p>
+    <div class="row" id="drawAct"></div>
   </section>
 
   <section class="view" id="v-chars">
@@ -151,6 +165,8 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
       <div id="nRand" class="row" style="margin-top:10px"><span>從</span><input type="time" id="wFrom" style="width:auto;flex:1"><span>到</span><input type="time" id="wTo" style="width:auto;flex:1"><span>之間</span></div>
       <label for="pick">抽卡方式</label>
       <select id="pick"></select>
+      <label class="chk"><input type="checkbox" id="snd"> 抽卡音效</label>
+      <p class="note">iPhone 開著靜音模式時不會有聲音。</p>
     </div>
     <div class="panel" id="pushPanel">
       <p style="margin:0 0 6px;font-weight:500">推播通知</p>
@@ -205,7 +221,7 @@ let drawChar=null;
 const eachMode=()=>S.pick==='each';
 const drawable=()=>S.chars.filter(c=>pool(c).length);
 const todayOf=c=>S.draws.filter(d=>d.date===dkey()&&d.charId===c.id).pop();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{toast('手機空間不夠，圖片沒有存到。換小一點的圖再試試')}catch(x){}}if(typeof syncSoon==='function')syncSoon()};
 
 const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
 const fill=t=>esc(t).replaceAll('{你}',esc(S.nick||'你'));
@@ -230,10 +246,11 @@ function draw(force){
   const d={date:dkey(),charId:c.id,charName:c.name,key:l.key,no:l.no,rarity:l.rarity,text:l.text,r:rnd(c),isNew:!have.has(l.key)};
   S.draws.push(d);save();return d;
 }
+const backHTML=c=>c&&c.back?`<img class="bimg" src="${esc(c.back)}" alt="">`:backSVG;
 function faceHTML(d){
   const c=charById(d.charId)||{name:d.charName,color:'#999'};
   const label=d.anniv?`✦ 第 ${d.anniv} 年 · 週年特別卡 ✦`:(d.rarity==='SSR'?'✦ ':'')+`No.${String(d.no||0).padStart(3,'0')}`;
-  return `<div class="side cface ${d.rarity}" style="--c:${esc(c.color||'#b9a8e8')}"><div class="inner"><span class="badge">${label}</span>${avatar(c)}<p class="cname">${esc(c.name)}</p><p class="quote">${fill(d.text)}</p><span class="cdate">${esc(d.date)}</span></div></div>`;
+  return `<div class="side cface ${d.rarity}" style="--c:${esc(c.color||'#b9a8e8')}"><div class="inner${c.face?' img':''}"${c.face?` style="--fi:url('${esc(c.face)}')"`:''}>${c.face?'<div class="veil"></div>':''}<span class="badge">${label}</span>${avatar(c)}<p class="cname">${esc(c.name)}</p><p class="quote">${fill(d.text)}</p><span class="cdate">${esc(d.date)}</span></div></div>`;
 }
 const backSVG=`<svg viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="w1" cx="25%" cy="15%" r="70%"><stop offset="0" stop-color="#f9d9e4"/><stop offset="1" stop-color="#f9d9e4" stop-opacity="0"/></radialGradient><radialGradient id="w2" cx="85%" cy="90%" r="75%"><stop offset="0" stop-color="#cfe6f4"/><stop offset="1" stop-color="#cfe6f4" stop-opacity="0"/></radialGradient><radialGradient id="w3" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#e6dcfa"/><stop offset="1" stop-color="#e6dcfa" stop-opacity="0"/></radialGradient></defs><rect width="100" height="160" fill="#fbf7ff"/><rect width="100" height="160" fill="url(#w3)"/><rect width="100" height="160" fill="url(#w1)"/><rect width="100" height="160" fill="url(#w2)"/><rect x="5" y="5" width="90" height="150" rx="5" fill="none" stroke="#c9a96a" stroke-width=".5"/><rect x="7.5" y="7.5" width="85" height="145" rx="4" fill="none" stroke="#c9a96a" stroke-width=".25"/><g fill="none" stroke="#c9a96a" stroke-width=".45"><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(0 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(30 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(60 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(90 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(120 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(150 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(180 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(210 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(240 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(270 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(300 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(330 50 80)"/></g><g fill="none" stroke="#b49ad6" stroke-width=".35"><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(15 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(45 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(75 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(105 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(135 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(165 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(195 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(225 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(255 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(285 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(315 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(345 50 80)"/></g><circle cx="50" cy="80" r="30" fill="none" stroke="#c9a96a" stroke-width=".3"/><circle cx="50" cy="80" r="33" fill="none" stroke="#c9a96a" stroke-width=".2" stroke-dasharray="1 1.4"/><circle cx="50" cy="80" r="4" fill="#c9a96a" opacity=".7"/><g fill="#c9a96a" opacity=".8"><circle cx="18" cy="22" r="0.7"/><circle cx="82" cy="30" r="0.9"/><circle cx="26" cy="132" r="0.8"/><circle cx="76" cy="140" r="0.6"/><circle cx="14" cy="96" r="0.5"/><circle cx="88" cy="108" r="0.7"/><circle cx="50" cy="22" r="0.6"/><circle cx="50" cy="140" r="0.6"/></g></svg>`;
 function burst(st,x,y,n,o={}){
@@ -260,19 +277,20 @@ function renderDraw(){
     today=todayOf(charById(drawChar));
   }else{chips.hidden=true;today=S.draws.find(d=>d.date===dkey())}
   if(!today&&!dc.length){st.innerHTML=`<div class="empty">角色還沒有台詞喔。<br><br><button class="btn" id="goAdd">去輸入台詞</button></div>`;hint.textContent='';$('#goAdd').onclick=()=>show('chars');return}
-  if(today){st.innerHTML=(today.rarity==='SSR'?'<div class="halo still"></div>':'')+`<div class="card flipped done"><div class="side cback">${backSVG}</div>${faceHTML(today)}</div>`;const left=eachMode()?dc.filter(c=>!todayOf(c)).length:0;hint.textContent=left?`今天還有 ${left} 個角色的牌還沒抽。`:'這是今天給你的話。明天再來抽新的一張。';return}
-  st.innerHTML=`<div class="fan" id="fan">${[-2,-1,0,1,2].map(i=>`<button class="fc" style="--x:${i*14}%;--r:${i*8}deg" aria-label="選這張牌"><div class="side cback">${backSVG}</div></button>`).join('')}</div>`;
+  if(today){st.innerHTML=(today.rarity==='SSR'?'<div class="halo still"></div>':'')+`<div class="card flipped done"><div class="side cback">${backHTML(charById(today.charId))}</div>${faceHTML(today)}</div>`;setAct(today);const left=eachMode()?dc.filter(c=>!todayOf(c)).length:0;hint.textContent=left?`今天還有 ${left} 個角色的牌還沒抽。`:'這是今天給你的話。明天再來抽新的一張。';return}
+  const fanChar=eachMode()?charById(drawChar):charById(S.pick);setAct(null);
+  st.innerHTML=`<div class="fan" id="fan">${[-2,-1,0,1,2].map(i=>`<button class="fc" style="--x:${i*14}%;--r:${i*8}deg" aria-label="選這張牌"><div class="side cback">${backHTML(fanChar)}</div></button>`).join('')}</div>`;
   hint.innerHTML='閉上眼睛，深呼吸一次。<br>憑直覺選一張牌。';
   $('#fan').onclick=e=>{
     const pick=e.target.closest('.fc'),fan=$('#fan');if(!pick||fan.classList.contains('chosen'))return;
     const d=draw(eachMode()?charById(drawChar):null);if(!d)return;
-    pick.classList.add('pick');fan.classList.add('chosen');hint.textContent='';
+    pick.classList.add('pick');fan.classList.add('chosen');hint.textContent='';SFX.pick();
     const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,ssr=d.rarity==='SSR';
-    if(ssr){pick.classList.add('glow');setTimeout(()=>{const sr=st.getBoundingClientRect(),pr=pick.getBoundingClientRect();hint.textContent='……這張牌在發光。';burst(st,pr.left-sr.left+pr.width/2,pr.top-sr.top+pr.height/2,26,{r:150,dur:1.3,spread:.5})},450)}
-    setTimeout(()=>{st.innerHTML=(ssr?'<div class="halo"></div>':'')+`<div class="card" id="card"><div class="side cback">${backSVG}</div>${faceHTML(d)}</div>`;const btn=$('#card');
+    if(ssr){pick.classList.add('glow');setTimeout(()=>{SFX.glow();const sr=st.getBoundingClientRect(),pr=pick.getBoundingClientRect();hint.textContent='……這張牌在發光。';burst(st,pr.left-sr.left+pr.width/2,pr.top-sr.top+pr.height/2,26,{r:150,dur:1.3,spread:.5})},450)}
+    setTimeout(()=>{st.innerHTML=(ssr?'<div class="halo"></div>':'')+`<div class="card" id="card"><div class="side cback">${backHTML(charById(d.charId))}</div>${faceHTML(d)}</div>`;const btn=$('#card');SFX.flip();setTimeout(()=>ssr?SFX.ssr():SFX.reveal(),rm?0:480);
     requestAnimationFrame(()=>requestAnimationFrame(()=>btn.classList.add('flipped','done')));
     if(ssr)setTimeout(()=>{const sr=st.getBoundingClientRect(),cr=btn.getBoundingClientRect();burst(st,cr.left-sr.left+cr.width/2,cr.top-sr.top+cr.height*.55,18,{star:true,r:180,dur:2.4,spread:1.2});burst(st,cr.left-sr.left+cr.width/2,cr.top-sr.top+cr.height/2,20,{r:200,dur:1.4})},700);
-    setTimeout(()=>{hint.textContent=d.anniv?`你集滿了 365 張 ✦ 明天開始第 ${d.anniv+1} 輪收集。`:d.rarity==='SSR'?'✦ 是特別的一張。已收進圖鑑。':d.isNew?'新的一張，已收進圖鑑。':'已收進圖鑑，明天再來喔。';renderChipsOnly()},1000)},rm?0:ssr?1700:650);
+    setTimeout(()=>{hint.textContent=d.anniv?`你集滿了 365 張 ✦ 明天開始第 ${d.anniv+1} 輪收集。`:d.rarity==='SSR'?'✦ 是特別的一張。已收進圖鑑。':d.isNew?'新的一張，已收進圖鑑。':'已收進圖鑑，明天再來喔。';renderChipsOnly();setAct(d)},1000)},rm?0:ssr?1700:650);
   };
 }
 
@@ -288,6 +306,12 @@ function openEdit(id){
   <div class="row"><div id="avPrev">${avatar(editing.name?editing:{...editing,name:'?'})}</div><label class="btn ghost" style="margin:0;display:inline-flex;align-items:center">上傳頭像<input type="file" accept="image/*" id="avFile" hidden></label>${editing.avatar?'<button class="btn ghost" id="avClear">移除頭像</button>':''}</div>
   <label for="eName">名字</label><input type="text" id="eName" maxlength="16" value="${esc(editing.name)}" placeholder="例如：奈爾">
   <label>代表色</label><div class="sw" id="eSw">${COLORS.map(x=>`<button type="button" aria-label="${x.n}" title="${x.n}" data-c="${x.c}" class="${x.c===editing.color?'on':''}" style="background:${x.c}"></button>`).join('')}<label class="swc ${COLORS.some(x=>x.c===editing.color)?'':'on'}" title="自訂顏色" style="background:${COLORS.some(x=>x.c===editing.color)?RB:esc(editing.color)}">＋<input type="color" id="eColor" value="${esc(editing.color)}"></label></div><p class="note" id="swName">${esc((COLORS.find(x=>x.c===editing.color)||{n:'自訂'}).n)}</p>
+  <label>卡面設計</label>
+  <div class="design">
+    <div class="dbox"><b style="font-size:14px">牌背</b><div class="thumb" id="tBack"></div><label class="btn ghost" style="margin:0">上傳<input type="file" accept="image/*" id="fBack" hidden></label><button type="button" class="btn ghost" id="xBack">用預設</button></div>
+    <div class="dbox"><b style="font-size:14px">卡面背景</b><div class="thumb" id="tFace"></div><label class="btn ghost" style="margin:0">上傳<input type="file" accept="image/*" id="fFace" hidden></label><button type="button" class="btn ghost" id="xFace">用預設</button></div>
+  </div>
+  <p class="note">圖片會自動裁成卡片比例（直式 5:8）。卡面背景上的台詞會加一層淡淡的底色，比較好閱讀。</p>
   <label for="eLines">台詞</label>
   <textarea id="eLines" style="min-height:220px" placeholder="一行一句。前面有編號會自動拿掉，重複的句子也會自動刪除。開頭加 ★ 的句子會變成特別卡。">${esc((editing.lines||[]).join('\n'))}</textarea>
   <p class="note" id="eCount"></p>
@@ -299,6 +323,10 @@ function openEdit(id){
   const setColor=(col,el)=>{editing.color=col;$('#eSw').querySelectorAll('button,.swc').forEach(x=>x.classList.toggle('on',x===el));$('#swName').textContent=(COLORS.find(x=>x.c===col)||{n:'自訂'}).n;if(!editing.avatar)$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
   $('#eColor').oninput=e=>{const l=e.target.closest('.swc');l.style.background=e.target.value;setColor(e.target.value,l)};
   $('#eSw').onclick=e=>{const b=e.target.closest('button');if(!b)return;setColor(b.dataset.c,b);$('#eSw .swc').style.background=RB;if(!editing.avatar)$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
+  const thumbs=()=>{$('#tBack').innerHTML=editing.back?`<img src="${esc(editing.back)}" alt="">`:backSVG;$('#tFace').innerHTML=editing.face?`<img src="${esc(editing.face)}" alt="">`:'<div style="width:100%;height:100%;background:radial-gradient(80% 45% at 20% 10%,color-mix(in srgb,'+esc(editing.color)+' 40%,transparent),transparent 70%),#fdfbff"></div>'};thumbs();
+  const cardImg=(f,key)=>{if(!f)return;const img=new Image();img.onload=()=>{const W=500,H=800,cv=document.createElement('canvas');cv.width=W;cv.height=H;const r=Math.max(W/img.width,H/img.height),w=img.width*r,hh=img.height*r;cv.getContext('2d').drawImage(img,(W-w)/2,(H-hh)/2,w,hh);editing[key]=cv.toDataURL('image/jpeg',.8);URL.revokeObjectURL(img.src);thumbs()};img.src=URL.createObjectURL(f)};
+  $('#fBack').onchange=e=>cardImg(e.target.files[0],'back');$('#fFace').onchange=e=>cardImg(e.target.files[0],'face');
+  $('#xBack').onclick=()=>{editing.back='';thumbs()};$('#xFace').onclick=()=>{editing.face='';thumbs()};
   $('#eName').oninput=()=>{if(!editing.avatar)$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
   $('#avFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const s=200,cv=document.createElement('canvas');cv.width=cv.height=s;const k=Math.min(img.width,img.height);cv.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,s,s);editing.avatar=cv.toDataURL('image/jpeg',.85);$('#avPrev').innerHTML=avatar(editing);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
   if($('#avClear'))$('#avClear').onclick=()=>{editing.avatar='';$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
@@ -349,7 +377,7 @@ $('#editOv').onclick=e=>{if(e.target.id==='editOv')closeEdit()};
 $('#bookAnniv').onclick=e=>{if(e.target.closest('#starBtn')){starOnly=!starOnly;renderBook();return}const b=e.target.closest('[data-a]');if(!b)return;const d=S.draws.find(x=>x.charId===bookFilter&&x.anniv===+b.dataset.a);if(d)openView(d)};
 $('#bookChips').onclick=e=>{const b=e.target.closest('button');if(b){bookFilter=b.dataset.f;starOnly=false;renderBook()}};
 $('#bookGrid').onclick=e=>{const b=e.target.closest('button.slot');if(!b)return;const bc=charById(bookFilter);const d=S.draws.filter(x=>x.charId===bookFilter&&x.key===b.dataset.k&&(x.r||1)===rnd(bc)).pop();if(!d)return;const l=pool(bc).find(x=>x.key===d.key);if(l)d.no=l.no;openView(d)};
-const openView=d=>{$('#viewSheet').innerHTML=`<div class="card flipped done" style="pointer-events:none">${faceHTML(d)}</div><button class="btn" id="vClose">關閉</button>`;$('#viewOv').classList.add('on');$('#vClose').onclick=()=>$('#viewOv').classList.remove('on')};
+const openView=d=>{$('#viewSheet').innerHTML=`<div class="card flipped done" style="pointer-events:none">${faceHTML(d)}</div><div class="row"><button class="btn ghost" id="vSave">存成圖片</button><button class="btn" id="vClose">關閉</button></div>`;$('#viewOv').classList.add('on');$('#vSave').onclick=()=>saveImage(d);$('#vClose').onclick=()=>$('#viewOv').classList.remove('on')};
 $('#viewOv').onclick=e=>{if(e.target.id==='viewOv'||e.target.id==='viewSheet')$('#viewOv').classList.remove('on')};
 $('#nick').onchange=e=>{S.nick=e.target.value.trim()||'你';save();renderAll();toast('稱呼已更新')};
 $('#ntime').onchange=e=>{S.notifyTime=e.target.value||'08:00';save();toast('通知時間已記下：'+S.notifyTime)};
@@ -414,10 +442,84 @@ async function renderPush(){
   }
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('sw.js').then(r=>navigator.serviceWorker.ready).then(r=>{swReg=r;renderPush();syncNow()}).catch(()=>renderPush());
+  navigator.serviceWorker.register('dear365-sw.js').then(r=>navigator.serviceWorker.ready).then(r=>{swReg=r;renderPush();syncNow()}).catch(()=>renderPush());
 }else renderPush();
 // open from a notification: ?c=<charId>
 try{const qc=new URLSearchParams(location.search).get('c');if(qc&&charById(qc))drawChar=qc;if(qc!==null)history.replaceState(null,'',location.pathname)}catch(e){}
+
+// ---------- sound ----------
+const SFX=(()=>{
+  let ctx=null,master=null;
+  const on=()=>S.sound!==false;
+  const C=()=>{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx};
+  const bell=(f,t,g=.2,dec=1.4,type='sine')=>{const c=ctx,o=c.createOscillator(),o2=c.createOscillator(),v=c.createGain(),v2=c.createGain();o.type=type;o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.76;
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+dec);
+    v2.gain.setValueAtTime(0,t);v2.gain.linearRampToValueAtTime(g*.25,t+.005);v2.gain.exponentialRampToValueAtTime(.0001,t+dec*.35);
+    o.connect(v).connect(master);o2.connect(v2).connect(master);o.start(t);o2.start(t);o.stop(t+dec+.05);o2.stop(t+dec+.05)};
+  const swish=(t,dur=.32,f0=700,f1=3200,g=.18)=>{const c=ctx,n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    const s=c.createBufferSource(),bp=c.createBiquadFilter(),v=c.createGain();s.buffer=b;bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+dur*.3);v.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bp).connect(v).connect(master);s.start(t);s.stop(t+dur)};
+  const m=k=>440*2**((k-69)/12);
+  return{
+    pick(){if(!on()||!C())return;const t=ctx.currentTime;swish(t,.22,1200,2600,.08);[86,90,93].forEach((k,i)=>bell(m(k),t+i*.06,.06,.6))},
+    flip(){if(!on()||!C())return;const t=ctx.currentTime;swish(t,.34,600,2400,.16)},
+    reveal(){if(!on()||!C())return;const t=ctx.currentTime;bell(m(81),t,.16,1.6);bell(m(86),t+.14,.14,1.9)},
+    glow(){if(!on()||!C())return;const t=ctx.currentTime;const sc=[74,76,78,81,83,86,88,90,93,95];for(let i=0;i<14;i++)bell(m(sc[i%sc.length]+(i>=10?12:0)),t+i*.075,.05+i*.004,.7);
+      const o=ctx.createOscillator(),v=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(1200,t+1.1);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.05,t+.5);v.gain.exponentialRampToValueAtTime(.0001,t+1.2);o.connect(v).connect(master);o.start(t);o.stop(t+1.25)},
+    ssr(){if(!on()||!C())return;const t=ctx.currentTime;[62,66,69,74].forEach(k=>bell(m(k),t,.12,3.2));[74,78,81,86,90,93,98].forEach((k,i)=>bell(m(k),t+.1+i*.09,.11,2.2));
+      for(let i=0;i<10;i++)bell(m([93,95,98,100,102][i%5]+12*(i%2)),t+.9+i*.13+Math.random()*.05,.035,.8);bell(m(86),t+1.9,.12,2.6)}
+  };
+})();
+$('#snd').checked=S.sound!==false;
+$('#snd').onchange=e=>{S.sound=e.target.checked;save();if(S.sound)SFX.reveal();toast(S.sound?'音效開啟':'音效關閉')};
+
+// ---------- save card as image ----------
+function setAct(d){const el=$('#drawAct');el.innerHTML=d?'<button class="btn ghost" id="dSave">存成圖片</button>':'';if(d)$('#dSave').onclick=()=>saveImage(d)}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const hexA=(hx,a)=>{const n=parseInt(String(hx).replace('#','').slice(0,6),16);return isNaN(n)?`rgba(185,167,227,${a})`:`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const rr=(x,ctx,X,Y,W,H,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()};
+function wrapText(x,text,maxW){const out=[];const NO='，。、！？；：」』）》〉…—～,.!?;:)';
+  for(const para of text.split('\n')){let line='';for(const ch of [...para]){const tryL=line+ch;if(x.measureText(tryL).width>maxW&&line){if(NO.includes(ch)){out.push(tryL);line='';continue}out.push(line);line=ch}else line=tryL}out.push(line)}return out.filter((l,i,a)=>l!==''||i<a.length-1)}
+async function cardBlob(d){
+  const c=charById(d.charId)||{name:d.charName,color:'#b9a7e3'};const ssr=d.rarity==='SSR';
+  try{await Promise.all(['500 54px "Noto Serif TC"','500 34px "Noto Serif TC"','700 80px "Noto Serif TC"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#f3f1f7';x.fillRect(0,0,W,H);
+  for(const [cx,cy,r,col] of [[160,160,700,'rgba(251,227,214,.9)'],[1000,620,620,'rgba(223,241,234,.9)'],[540,1950,900,'rgba(230,222,250,.95)']]){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(243,241,247,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  const X=130,Y=230,CW=820,CH=1312;
+  if(ssr){const g=x.createRadialGradient(540,Y+CH/2,100,540,Y+CH/2,820);g.addColorStop(0,'rgba(255,220,140,.9)');g.addColorStop(.55,'rgba(245,196,235,.45)');g.addColorStop(1,'rgba(243,241,247,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  x.save();x.shadowColor='rgba(58,40,90,.35)';x.shadowBlur=70;x.shadowOffsetY=34;rr(x,0,X,Y,CW,CH,48);x.fillStyle='#fff';x.fill();x.restore();
+  const IX=X+18,IY=Y+18,IW=CW-36,IH=CH-36;x.save();rr(x,0,IX,IY,IW,IH,34);x.clip();
+  if(c.face){try{const im=await loadImg(c.face);const r=Math.max(IW/im.width,IH/im.height);x.drawImage(im,IX+(IW-im.width*r)/2,IY+(IH-im.height*r)/2,im.width*r,im.height*r);
+      const g=x.createLinearGradient(0,IY,0,IY+IH);g.addColorStop(0,'rgba(255,255,255,.15)');g.addColorStop(.3,'rgba(255,255,255,.05)');g.addColorStop(.55,'rgba(253,251,255,.55)');g.addColorStop(1,'rgba(253,251,255,.8)');x.fillStyle=g;x.fillRect(IX,IY,IW,IH)}catch(e){}}
+  else{x.fillStyle='#fdfbff';x.fillRect(IX,IY,IW,IH);for(const [cx,cy,r,col] of [[IX+IW*.2,IY+IH*.1,IW*.8,hexA(c.color,.38)],[IX+IW*.9,IY+IH*.95,IW*.75,hexA(c.color,.3)],[IX+IW*.85,IY+IH*.25,IW*.5,'rgba(253,232,220,.9)']]){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(253,251,255,0)');x.fillStyle=g;x.fillRect(IX,IY,IW,IH)}}
+  if(ssr){const g=x.createLinearGradient(IX,IY,IX+IW,IY+IH);g.addColorStop(0,'rgba(255,200,230,.22)');g.addColorStop(.5,'rgba(200,225,255,.22)');g.addColorStop(1,'rgba(215,250,225,.22)');x.fillStyle=g;x.fillRect(IX,IY,IW,IH)}
+  x.restore();
+  x.save();x.globalAlpha=.75;x.strokeStyle='#c9a96a';x.lineWidth=3;rr(x,0,IX+22,IY+22,IW-44,IH-44,22);x.stroke();x.restore();
+  x.textAlign='center';x.textBaseline='middle';
+  const label=d.anniv?`✦ 第 ${d.anniv} 年 · 週年特別卡 ✦`:(ssr?'✦ ':'')+`No.${String(d.no||0).padStart(3,'0')}`;
+  x.font='500 34px "Noto Serif TC", serif';x.fillStyle=ssr?'#a0628a':'#9a7d43';x.fillText(label,540,Y+110);
+  const AY=Y+270,AR=95;x.save();x.beginPath();x.arc(540,AY,AR+12,0,7);x.fillStyle='#c9a96a';x.fill();x.beginPath();x.arc(540,AY,AR+8,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(540,AY,AR,0,7);x.clip();
+  if(c.avatar){try{const im=await loadImg(c.avatar);x.drawImage(im,540-AR,AY-AR,AR*2,AR*2)}catch(e){}}else{x.fillStyle=c.color||'#b9a7e3';x.fillRect(540-AR,AY-AR,AR*2,AR*2);x.fillStyle='#fff';x.font='700 80px "Noto Serif TC", serif';x.fillText((c.name||'?').slice(0,1),540,AY+4)}
+  x.restore();
+  x.fillStyle='#3a3346';x.font='500 40px "Noto Serif TC", serif';x.fillText(c.name||'',540,AY+AR+70);
+  const text=d.text.replaceAll('{你}',S.nick||'你');let fs=56,lines,lh;
+  do{x.font=`500 ${fs}px "Noto Serif TC", serif`;lines=wrapText(x,text,620);lh=fs*1.8;fs-=4}while(lines.length*lh>560&&fs>30);
+  const midY=Y+CH*.66,top=midY-lines.length*lh/2;
+  if(c.face){const tw=Math.min(680,Math.max(...lines.map(l=>x.measureText(l).width))+70);x.save();rr(x,0,540-tw/2,top-26,tw,lines.length*lh+52,26);x.fillStyle='rgba(255,255,255,.78)';x.fill();x.restore()}
+  x.fillStyle='#3a3346';lines.forEach((l,i)=>x.fillText(l,540,top+lh*(i+.5)));
+  x.font='400 30px "Noto Sans TC", sans-serif';x.fillStyle='#8a8196';x.fillText(d.date,540,Y+CH-80);
+  x.font='500 42px "Noto Serif TC", serif';x.fillStyle='#7a68a6';x.fillText('Dear365｜日日有你',540,Y+CH+150);
+  return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
+async function saveImage(d){
+  toast('製作圖片中…');
+  try{
+    const blob=await cardBlob(d);const name=`Dear365-${d.charName||'card'}-${d.date}.png`;const file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('圖片已下載');
+  }catch(e){toast('存圖失敗，請再試一次')}
+}
 
 // ---------- backup ----------
 $('#bkOut').onclick=()=>{
