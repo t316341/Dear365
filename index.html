@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f1f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dear365">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Dear365｜日日有你</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, healing, gentle — like drawing an oracle card in a quiet morning
+   IDEA: a healing oracle deck: watercolour wash, fine gold mandala line work
+   PICTURE: a fanned spread of card backs; pick one by intuition, it rises and turns over
+   COLOUR and TYPE: misty lavender-dawn ground with soft peach/mint watercolour glows, muted violet accent, gold hairlines; Noto Serif TC for card words
+   LAYOUT: phone-first single column, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1f7,#17162a);--ink:light-dark(#3a3346,#ece8f4);--soft:light-dark(#857c93,#a59fb6);--panel:light-dark(rgba(255,255,255,.72),rgba(40,37,64,.72));--line:light-dark(#e2dcec,#35314f);--acc:light-dark(#7a68a6,#b9a8e8);--gold:#c9a96a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(60% 40% at 15% 8%,light-dark(#fbe3d6,#3a2742) 0,transparent 70%),radial-gradient(55% 40% at 90% 30%,light-dark(#dff1ea,#1d3340) 0,transparent 70%),radial-gradient(70% 50% at 50% 100%,light-dark(#e6defa,#2a2350) 0,transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:20px 18px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font:500 28px/1.1 "Noto Serif TC",serif;margin:6px 0 2px}
+h2{font:500 21px/1.2 "Noto Serif TC",serif;margin:0 0 12px}
+.muted{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+.view{display:none;margin-top:18px}.view.on{display:block}
+/* card */
+.stage{perspective:1400px;display:grid;place-items:center;margin:14px 0 6px;min-height:min(118vw,520px)}
+.card{width:min(72vw,300px);aspect-ratio:5/8;position:relative;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.card.flipped{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 22px 44px -22px rgba(58,40,90,.55),0 2px 6px rgba(58,40,90,.12)}
+.cback{background:#fff;padding:7px}
+.cback svg{width:100%;height:100%;display:block;border-radius:12px}
+.cface{transform:rotateY(180deg);background:#fff;padding:7px}
+.inner{position:relative;height:100%;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:26px 22px 18px;text-align:center;color:#3a3346;
+ background:radial-gradient(80% 45% at 20% 10%,color-mix(in srgb,var(--c) 32%,transparent),transparent 70%),radial-gradient(70% 45% at 90% 95%,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%),radial-gradient(60% 40% at 85% 25%,#fde8dc,transparent 70%),#fdfbff}
+.inner::before{content:"";position:absolute;inset:8px;border:1px solid var(--gold);border-radius:8px;opacity:.7;pointer-events:none}
+.SSR .inner::after{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(115deg,transparent 30%,rgba(255,200,230,.45) 42%,rgba(200,230,255,.45) 50%,rgba(220,255,220,.4) 58%,transparent 70%);background-size:250% 100%;mix-blend-mode:soft-light;animation:sheen 4s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%{background-position:100% 0}100%{background-position:-150% 0}}
+.badge{font:500 12px/1 "Noto Serif TC",serif;letter-spacing:.08em;color:#9a7d43}
+.SSR .badge{color:#a0628a}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font:700 28px "Noto Serif TC",serif;color:#fff;text-shadow:0 1px 4px rgba(60,40,80,.35);flex:none}
+.inner .av{margin-top:14px;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold)}
+.cname{font:500 15px "Noto Serif TC",serif;margin:10px 0 0;letter-spacing:.1em}
+.quote{font:500 18px/1.9 "Noto Serif TC",serif;margin:auto 0;text-wrap:pretty;white-space:pre-line}
+.cdate{font-size:12px;color:#8a8196;letter-spacing:.05em}
+.fan{position:relative;width:100%;height:min(100vw,420px)}
+.fc{position:absolute;left:50%;bottom:10px;width:min(40vw,168px);aspect-ratio:5/8;margin-left:calc(min(40vw,168px)/-2);border:0;padding:0;background:none;transform-origin:50% 120%;transform:translateX(var(--x)) rotate(var(--r));transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.fc:hover,.fc:focus-visible{transform:translateX(var(--x)) rotate(var(--r)) translateY(-14px)}
+.fan.chosen .fc{opacity:0}
+.fan.chosen .fc.pick{opacity:1;transform:translateX(0) rotate(0) translateY(-40px) scale(1.12)}
+.hint{text-align:center;color:var(--soft);font:500 15px/1.7 "Noto Serif TC",serif;min-height:52px;letter-spacing:.04em}
+.stage{position:relative}
+.card{z-index:1}
+.spark{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(#fffbea,#e9c77e 55%,transparent 72%);box-shadow:0 0 10px 2px rgba(243,212,138,.8);pointer-events:none;opacity:0;z-index:3;animation:spark var(--d) cubic-bezier(.15,.7,.3,1) var(--del) forwards}
+.spark.star{width:auto;height:auto;margin:0;background:none;box-shadow:none;color:#d9a940;font:var(--s)/1 serif;text-shadow:0 0 10px #ffe7a6,0 0 3px #fff}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot,0deg))}}
+.fc.glow .cback{box-shadow:0 0 0 2px #f1d79a,0 0 28px 8px rgba(243,212,138,.75),0 22px 44px -22px rgba(58,40,90,.55)}
+.halo{position:absolute;left:50%;top:50%;width:min(170vw,720px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,220,140,1) 0,rgba(255,214,135,.9) 40%,rgba(245,196,235,.6) 54%,rgba(210,200,255,.3) 64%,transparent 74%);opacity:0;scale:.5;pointer-events:none;z-index:0;animation:halo 1.4s ease-out .5s forwards,pulse 4s ease-in-out 2s infinite}
+.halo.still{animation:pulse 4s ease-in-out infinite;opacity:.85;scale:1}
+@keyframes halo{to{opacity:1;scale:1}}
+@keyframes pulse{50%{opacity:.55;scale:.94}}
+.slot.SSR{position:relative}
+.slot.SSR::after{content:"✦";position:absolute;top:3px;right:4px;font-size:10px;line-height:1;color:#c99a4e;text-shadow:0 0 4px #fff;animation:twinkle 2.4s ease-in-out var(--dl,0s) infinite}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
+.starbtn{border:1.5px solid var(--gold);background:transparent;color:#a3803f;border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px}
+.starbtn.on{background:linear-gradient(135deg,#fbecc8,#efe3ff);color:#6b5326}
+@media (prefers-reduced-motion:reduce){.card,.fc{transition:none}.SSR .inner::after,.slot.SSR::after,.halo{animation:none}.halo{opacity:.85;scale:1}.spark{display:none}}
+/* buttons, forms */
+.btn{border:0;border-radius:14px;padding:12px 18px;min-height:46px;background:var(--acc);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.warn{background:transparent;color:#b0506a;border:1.5px solid #b0506a}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.list{display:grid;gap:10px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center}
+.item .av{width:52px;height:52px;font-size:22px}
+.item .grow{flex:1}
+.bar{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+label{display:block;font-weight:500;margin:14px 0 6px}
+input[type=text],input[type=time],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px}
+textarea{min-height:120px;line-height:1.6}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:10px;max-width:420px}.sw button,.swc{width:40px;height:40px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);padding:0}.sw .on{box-shadow:0 0 0 2px var(--ink)}
+.swc{position:relative;display:grid;place-items:center;margin:0;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer;overflow:hidden}.swc input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.panel{backdrop-filter:blur(8px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chips button{flex:none;border:1.5px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 14px;min-height:40px}
+.chips button i{font-style:normal;margin-left:4px;opacity:.75}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.slot{aspect-ratio:5/8;border:0;border-radius:7px;display:grid;place-items:center;font:500 13px "Noto Serif TC",serif;padding:0;color:#3a3346;background:radial-gradient(90% 60% at 30% 20%,color-mix(in srgb,var(--c) 45%,#fff),transparent 75%),radial-gradient(80% 60% at 80% 90%,#fde8dc,transparent 75%),#fdfbff;box-shadow:0 0 0 1px var(--gold) inset,0 3px 8px -4px rgba(58,40,90,.4)}
+.slot.SSR{background:linear-gradient(135deg,#fde2ef,#e4e9ff 50%,#e2f7ea);box-shadow:0 0 0 1.5px #d4a5c4 inset,0 3px 10px -4px rgba(160,98,138,.6)}
+.slot.blank{background:transparent;color:light-dark(#c4bccf,#4d4766);box-shadow:none;outline:1px dashed light-dark(#d6cfe2,#3e3858);outline-offset:-1px}
+.slot.lock{background:transparent;color:var(--soft);box-shadow:0 0 0 1px var(--line) inset}
+.empty{text-align:center;padding:40px 10px;color:var(--soft)}
+/* nav + overlay */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:130px;border:0;background:none;padding:10px 0 12px;min-height:60px;color:var(--soft);font-size:14px}
+nav.tabs button svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+nav.tabs button.on{color:var(--acc);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(30,10,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.sheet{background:light-dark(#f7f5fb,#1f1d33);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 28px}
+.ov.center{align-items:center}.ov.center .sheet{background:none;max-height:none;display:grid;place-items:center;gap:14px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h1>Dear365<span style="font-size:15px;color:var(--soft);margin-left:8px;letter-spacing:.1em">日日有你</span></h1><span class="muted" id="today"></span></header>
+
+  <section class="view on" id="v-draw">
+    <div class="chips" id="drawChips"></div>
+    <div class="stage" id="stage"></div>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <section class="view" id="v-chars">
+    <h2>我的角色</h2>
+    <div class="list" id="charList"></div>
+    <p style="margin-top:14px"><button class="btn" id="addChar">＋ 新增角色</button></p>
+  </section>
+
+  <section class="view" id="v-book">
+    <h2>圖鑑</h2>
+    <div class="chips" id="bookChips"></div>
+    <p class="muted" id="bookStat"></p>
+    <div id="bookAnniv" class="row" style="margin:-4px 0 12px"></div>
+    <div class="grid" id="bookGrid"></div>
+  </section>
+
+  <section class="view" id="v-set">
+    <h2>設定</h2>
+    <div class="panel">
+      <label for="nick">角色要怎麼叫你？</label>
+      <input type="text" id="nick" maxlength="12" placeholder="例如：Hana、寶貝、主人">
+      <label for="nmode">每日通知時間</label>
+      <select id="nmode"><option value="random">每天隨機時間</option><option value="fixed">固定時間</option></select>
+      <div id="nFixed"><label for="ntime">幾點通知</label><input type="time" id="ntime"></div>
+      <div id="nRand" class="row" style="margin-top:10px"><span>從</span><input type="time" id="wFrom" style="width:auto;flex:1"><span>到</span><input type="time" id="wTo" style="width:auto;flex:1"><span>之間</span></div>
+      <label for="pick">抽卡方式</label>
+      <select id="pick"></select>
+    </div>
+    <div class="panel" id="pushPanel">
+      <p style="margin:0 0 6px;font-weight:500">推播通知</p>
+      <p class="note" id="pushState" style="margin:0 0 12px"></p>
+      <div class="row" id="pushBtns"></div>
+    </div>
+    <div class="panel">
+      <p style="margin:0 0 6px;font-weight:500">備份</p>
+      <p class="note" style="margin:0 0 12px">換手機、或從瀏覽器搬到主畫面 App 時，用備份檔把角色和圖鑑帶過去。</p>
+      <div class="row">
+        <button class="btn ghost" id="bkOut">匯出備份檔</button>
+        <label class="btn ghost" style="margin:0;display:inline-flex;align-items:center">匯入備份檔<input type="file" accept=".json,application/json" id="bkIn" hidden></label>
+      </div>
+    </div>
+    <div class="panel">
+      <p style="margin:0 0 10px;font-weight:500">測試工具</p>
+      <div class="row">
+        <button class="btn ghost" id="redo">重抽今天</button>
+        <button class="btn warn" id="wipe">清除全部資料</button>
+      </div>
+      <p class="note">「重抽今天」會刪掉今天那張卡，方便測試翻卡效果。</p>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-v="draw" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="12" height="17" rx="2"/><path d="M8 6.5l1 2 2 .3-1.5 1.4.4 2L8 11.2 6.1 12.2"/><path d="M19 7v12a2 2 0 0 1-2 2H9"/></svg>抽卡</button>
+  <button data-v="chars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg>角色</button>
+  <button data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/></svg>圖鑑</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</button>
+</nav>
+
+<div class="ov" id="editOv"><div class="sheet" id="editSheet"></div></div>
+<div class="ov center" id="viewOv"><div class="sheet" id="viewSheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const RB='conic-gradient(#f2a7bb,#f3c98b,#b5d39a,#8fcfd6,#b9a7e3,#f2a7bb)';
+const COLORS=[['#f2a7bb','櫻粉'],['#d98fa8','玫瑰'],['#ef9a8a','珊瑚'],['#f6b89a','蜜桃'],['#f3c98b','杏桃'],['#eedc8a','奶油黃'],['#b5d39a','抹茶'],['#9fd8c4','薄荷'],['#8fcfd6','湖水'],['#9cc4ee','天空'],['#a3b4d9','霧藍'],['#b9a7e3','薰衣草'],['#c79bd8','紫藤'],['#c9a27e','焦糖'],['#a89a9e','灰褐'],['#7d7a8c','石墨']].map(([c,n])=>({c,n}));
+const GOAL=365;
+const KEY='dailyCard.v2';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+let S={nick:'你',notifyMode:'random',notifyTime:'08:00',winFrom:'09:00',winTo:'21:00',pick:'random',chars:[{id:'demo',name:'小光',color:COLORS[11].c,avatar:'',lines:['早安，{你}。今天也慢慢來就好，我會一直在這裡。','累了的話，就先停下來喝口水吧。休息不是偷懶。','今天的你，已經比昨天多走了一步了。','不管今天順不順利，晚上記得好好吃飯。','你一直都很努力，這件事，我全部都看在眼裡。','今天辛苦了。來，摸摸頭。','★遇見你，是我收到過最好的禮物。所以今天也請好好的，{你}。','★你在的地方，就是我想回去的地方。']}],draws:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+if(!S.v3){S.pick='each';S.v3=1}
+let drawChar=null;
+const eachMode=()=>S.pick==='each';
+const drawable=()=>S.chars.filter(c=>pool(c).length);
+const todayOf=c=>S.draws.filter(d=>d.date===dkey()&&d.charId===c.id).pop();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
+
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
+const fill=t=>esc(t).replaceAll('{你}',esc(S.nick||'你'));
+const charById=id=>S.chars.find(c=>c.id===id);
+const avatar=c=>c&&c.avatar?`<img class="av" src="${esc(c.avatar)}" alt="">`:`<div class="av" style="background:${esc(c?c.color:'#999')}">${esc((c?c.name:'?').slice(0,1))}</div>`;
+const parse=raw=>{const seen=new Set();return raw.split(/\r?\n/).map(x=>x.trim().replace(/^(No\.?\s*)?\d{1,3}\s*[\.、:：\)）\-]\s*/i,'').replace(/^[-•*・]\s*/,'').trim()).filter(x=>x&&!seen.has(x)&&seen.add(x)).slice(0,GOAL)};
+const pool=c=>(c.lines||[]).map((x,i)=>{const ssr=/^[★☆]/.test(x);return{key:'L:'+x.replace(/^[★☆]\s*/,''),no:i+1,rarity:ssr?'SSR':'N',text:x.replace(/^[★☆]\s*/,'')}});
+const ANNIV_DEFAULT='這一年，365 個早晨，謝謝你每天都來見我。✦\n第二年，也請讓我繼續陪著你，{你}。';
+const rnd=c=>c.round||1;
+const owned=c=>new Set(S.draws.filter(d=>d.charId===c.id&&(d.r||1)===rnd(c)&&!d.anniv).map(d=>d.key));
+const complete=c=>{const p=pool(c);return p.length>=GOAL&&p.every(l=>owned(c).has(l.key))};
+function draw(force){
+  let list=force?[force]:S.pick!=='random'&&charById(S.pick)?[charById(S.pick)]:S.chars.slice();
+  list=list.filter(c=>pool(c).length);
+  if(!list.length)return null;
+  const withNew=list.filter(c=>complete(c)||pool(c).some(l=>!owned(c).has(l.key)));
+  const from=withNew.length?withNew:list;
+  const c=from[Math.floor(Math.random()*from.length)];
+  if(complete(c)){const d={date:dkey(),charId:c.id,charName:c.name,key:'ANNIV:'+rnd(c),no:0,rarity:'SSR',anniv:rnd(c),text:(c.anniv||'').trim()||ANNIV_DEFAULT,r:rnd(c),isNew:true};c.round=rnd(c)+1;S.draws.push(d);save();return d}
+  const have=owned(c),all=pool(c),fresh=all.filter(l=>!have.has(l.key));
+  const opts=fresh.length?fresh:all,l=opts[Math.floor(Math.random()*opts.length)];
+  const d={date:dkey(),charId:c.id,charName:c.name,key:l.key,no:l.no,rarity:l.rarity,text:l.text,r:rnd(c),isNew:!have.has(l.key)};
+  S.draws.push(d);save();return d;
+}
+function faceHTML(d){
+  const c=charById(d.charId)||{name:d.charName,color:'#999'};
+  const label=d.anniv?`✦ 第 ${d.anniv} 年 · 週年特別卡 ✦`:(d.rarity==='SSR'?'✦ ':'')+`No.${String(d.no||0).padStart(3,'0')}`;
+  return `<div class="side cface ${d.rarity}" style="--c:${esc(c.color||'#b9a8e8')}"><div class="inner"><span class="badge">${label}</span>${avatar(c)}<p class="cname">${esc(c.name)}</p><p class="quote">${fill(d.text)}</p><span class="cdate">${esc(d.date)}</span></div></div>`;
+}
+const backSVG=`<svg viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="w1" cx="25%" cy="15%" r="70%"><stop offset="0" stop-color="#f9d9e4"/><stop offset="1" stop-color="#f9d9e4" stop-opacity="0"/></radialGradient><radialGradient id="w2" cx="85%" cy="90%" r="75%"><stop offset="0" stop-color="#cfe6f4"/><stop offset="1" stop-color="#cfe6f4" stop-opacity="0"/></radialGradient><radialGradient id="w3" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#e6dcfa"/><stop offset="1" stop-color="#e6dcfa" stop-opacity="0"/></radialGradient></defs><rect width="100" height="160" fill="#fbf7ff"/><rect width="100" height="160" fill="url(#w3)"/><rect width="100" height="160" fill="url(#w1)"/><rect width="100" height="160" fill="url(#w2)"/><rect x="5" y="5" width="90" height="150" rx="5" fill="none" stroke="#c9a96a" stroke-width=".5"/><rect x="7.5" y="7.5" width="85" height="145" rx="4" fill="none" stroke="#c9a96a" stroke-width=".25"/><g fill="none" stroke="#c9a96a" stroke-width=".45"><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(0 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(30 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(60 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(90 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(120 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(150 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(180 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(210 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(240 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(270 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(300 50 80)"/><ellipse cx="50" cy="66" rx="5" ry="14" transform="rotate(330 50 80)"/></g><g fill="none" stroke="#b49ad6" stroke-width=".35"><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(15 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(45 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(75 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(105 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(135 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(165 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(195 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(225 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(255 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(285 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(315 50 80)"/><ellipse cx="50" cy="71" rx="3" ry="8" transform="rotate(345 50 80)"/></g><circle cx="50" cy="80" r="30" fill="none" stroke="#c9a96a" stroke-width=".3"/><circle cx="50" cy="80" r="33" fill="none" stroke="#c9a96a" stroke-width=".2" stroke-dasharray="1 1.4"/><circle cx="50" cy="80" r="4" fill="#c9a96a" opacity=".7"/><g fill="#c9a96a" opacity=".8"><circle cx="18" cy="22" r="0.7"/><circle cx="82" cy="30" r="0.9"/><circle cx="26" cy="132" r="0.8"/><circle cx="76" cy="140" r="0.6"/><circle cx="14" cy="96" r="0.5"/><circle cx="88" cy="108" r="0.7"/><circle cx="50" cy="22" r="0.6"/><circle cx="50" cy="140" r="0.6"/></g></svg>`;
+function burst(st,x,y,n,o={}){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('i'),a=Math.random()*Math.PI*2,r=(o.r||110)*(.5+Math.random()*.7),d=(o.dur||1.2)*(.7+Math.random()*.6),del=Math.random()*(o.spread||.3);
+    s.className='spark'+(o.star?' star':'');
+    const dx=o.star?(Math.random()-.5)*(o.r||160):Math.cos(a)*r,dy=o.star?-(120+Math.random()*(o.r||160)):Math.sin(a)*r;
+    s.style.cssText=`left:${x}px;top:${y}px;--dx:${dx}px;--dy:${dy}px;--d:${d}s;--del:${del}s;--s:${14+Math.random()*14}px;--rot:${(Math.random()-.5)*180}deg`;
+    if(o.star)s.textContent=Math.random()<.5?'✦':'✧';
+    st.appendChild(s);setTimeout(()=>s.remove(),(d+del)*1000+100);
+  }
+}
+function renderChipsOnly(){if(!eachMode())return;const dc=drawable();$('#drawChips').innerHTML=dc.map(c=>`<button data-dc="${esc(c.id)}" class="${c.id===drawChar?'on':''}">${esc(c.name)}<i>${todayOf(c)?'✓':'•'}</i></button>`).join('');const left=dc.filter(c=>!todayOf(c)).length;if(left)$('#hint').textContent+=` 還有 ${left} 個角色的牌等著你。`}
+function renderDraw(){
+  const st=$('#stage'),hint=$('#hint');
+  if(!S.chars.length){st.innerHTML=`<div class="empty">還沒有角色喔。<br><br><button class="btn" id="goAdd">新增第一個角色</button></div>`;hint.textContent='';$('#goAdd').onclick=()=>{show('chars');openEdit()};return}
+  const dc=drawable(),chips=$('#drawChips');
+  let today;
+  if(eachMode()&&dc.length){
+    if(!dc.some(c=>c.id===drawChar))drawChar=(dc.find(c=>!todayOf(c))||dc[0]).id;
+    chips.hidden=dc.length<2;
+    chips.innerHTML=dc.map(c=>`<button data-dc="${esc(c.id)}" class="${c.id===drawChar?'on':''}">${esc(c.name)}<i>${todayOf(c)?'✓':'•'}</i></button>`).join('');
+    today=todayOf(charById(drawChar));
+  }else{chips.hidden=true;today=S.draws.find(d=>d.date===dkey())}
+  if(!today&&!dc.length){st.innerHTML=`<div class="empty">角色還沒有台詞喔。<br><br><button class="btn" id="goAdd">去輸入台詞</button></div>`;hint.textContent='';$('#goAdd').onclick=()=>show('chars');return}
+  if(today){st.innerHTML=(today.rarity==='SSR'?'<div class="halo still"></div>':'')+`<div class="card flipped done"><div class="side cback">${backSVG}</div>${faceHTML(today)}</div>`;const left=eachMode()?dc.filter(c=>!todayOf(c)).length:0;hint.textContent=left?`今天還有 ${left} 個角色的牌還沒抽。`:'這是今天給你的話。明天再來抽新的一張。';return}
+  st.innerHTML=`<div class="fan" id="fan">${[-2,-1,0,1,2].map(i=>`<button class="fc" style="--x:${i*14}%;--r:${i*8}deg" aria-label="選這張牌"><div class="side cback">${backSVG}</div></button>`).join('')}</div>`;
+  hint.innerHTML='閉上眼睛，深呼吸一次。<br>憑直覺選一張牌。';
+  $('#fan').onclick=e=>{
+    const pick=e.target.closest('.fc'),fan=$('#fan');if(!pick||fan.classList.contains('chosen'))return;
+    const d=draw(eachMode()?charById(drawChar):null);if(!d)return;
+    pick.classList.add('pick');fan.classList.add('chosen');hint.textContent='';
+    const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,ssr=d.rarity==='SSR';
+    if(ssr){pick.classList.add('glow');setTimeout(()=>{const sr=st.getBoundingClientRect(),pr=pick.getBoundingClientRect();hint.textContent='……這張牌在發光。';burst(st,pr.left-sr.left+pr.width/2,pr.top-sr.top+pr.height/2,26,{r:150,dur:1.3,spread:.5})},450)}
+    setTimeout(()=>{st.innerHTML=(ssr?'<div class="halo"></div>':'')+`<div class="card" id="card"><div class="side cback">${backSVG}</div>${faceHTML(d)}</div>`;const btn=$('#card');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>btn.classList.add('flipped','done')));
+    if(ssr)setTimeout(()=>{const sr=st.getBoundingClientRect(),cr=btn.getBoundingClientRect();burst(st,cr.left-sr.left+cr.width/2,cr.top-sr.top+cr.height*.55,18,{star:true,r:180,dur:2.4,spread:1.2});burst(st,cr.left-sr.left+cr.width/2,cr.top-sr.top+cr.height/2,20,{r:200,dur:1.4})},700);
+    setTimeout(()=>{hint.textContent=d.anniv?`你集滿了 365 張 ✦ 明天開始第 ${d.anniv+1} 輪收集。`:d.rarity==='SSR'?'✦ 是特別的一張。已收進圖鑑。':d.isNew?'新的一張，已收進圖鑑。':'已收進圖鑑，明天再來喔。';renderChipsOnly()},1000)},rm?0:ssr?1700:650);
+  };
+}
+
+function renderChars(){
+  $('#charList').innerHTML=S.chars.length?S.chars.map(c=>{const p=pool(c).length,h=owned(c).size;return `<div class="item">${avatar(c)}<div class="grow"><b>${esc(c.name)}</b><div class="muted">台詞 ${p} / ${GOAL} 句 · 已收集 ${h}</div><div class="bar"><i style="width:${p?Math.round(h/p*100):0}%"></i></div></div><button class="btn ghost" data-edit="${esc(c.id)}">編輯</button></div>`}).join(''):`<p class="empty">還沒有角色，先新增一個吧。</p>`;
+}
+
+let editing=null,armDel=false;
+function openEdit(id){
+  const c=id?charById(id):null;armDel=false;
+  editing=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',color:COLORS[(S.chars.length*5)%COLORS.length].c,avatar:'',lines:[]};
+  $('#editSheet').innerHTML=`<h2>${c?'編輯角色':'新增角色'}</h2>
+  <div class="row"><div id="avPrev">${avatar(editing.name?editing:{...editing,name:'?'})}</div><label class="btn ghost" style="margin:0;display:inline-flex;align-items:center">上傳頭像<input type="file" accept="image/*" id="avFile" hidden></label>${editing.avatar?'<button class="btn ghost" id="avClear">移除頭像</button>':''}</div>
+  <label for="eName">名字</label><input type="text" id="eName" maxlength="16" value="${esc(editing.name)}" placeholder="例如：奈爾">
+  <label>代表色</label><div class="sw" id="eSw">${COLORS.map(x=>`<button type="button" aria-label="${x.n}" title="${x.n}" data-c="${x.c}" class="${x.c===editing.color?'on':''}" style="background:${x.c}"></button>`).join('')}<label class="swc ${COLORS.some(x=>x.c===editing.color)?'':'on'}" title="自訂顏色" style="background:${COLORS.some(x=>x.c===editing.color)?RB:esc(editing.color)}">＋<input type="color" id="eColor" value="${esc(editing.color)}"></label></div><p class="note" id="swName">${esc((COLORS.find(x=>x.c===editing.color)||{n:'自訂'}).n)}</p>
+  <label for="eLines">台詞</label>
+  <textarea id="eLines" style="min-height:220px" placeholder="一行一句。前面有編號會自動拿掉，重複的句子也會自動刪除。開頭加 ★ 的句子會變成特別卡。">${esc((editing.lines||[]).join('\n'))}</textarea>
+  <p class="note" id="eCount"></p>
+  <label for="eAnniv">一週年特別卡（選填）</label>
+  <textarea id="eAnniv" style="min-height:100px" placeholder="集滿 365 張那天會收到的話。可以請角色另外寫一段；空白的話會用預設的感謝話。">${esc(editing.anniv||'')}</textarea>
+  <div class="row" style="margin-top:18px;justify-content:space-between"><div class="row"><button class="btn" id="eSave">儲存</button><button class="btn ghost" id="eCancel">取消</button></div>${c?'<button class="btn warn" id="eDel">刪除</button>':''}</div>`;
+  const cnt=()=>{const n=parse($('#eLines').value).length;$('#eCount').textContent=`目前 ${n} / ${GOAL} 句`+(n>=GOAL?'，已經滿了 🎉':`，還差 ${GOAL-n} 句`)};cnt();
+  $('#eLines').oninput=cnt;
+  const setColor=(col,el)=>{editing.color=col;$('#eSw').querySelectorAll('button,.swc').forEach(x=>x.classList.toggle('on',x===el));$('#swName').textContent=(COLORS.find(x=>x.c===col)||{n:'自訂'}).n;if(!editing.avatar)$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
+  $('#eColor').oninput=e=>{const l=e.target.closest('.swc');l.style.background=e.target.value;setColor(e.target.value,l)};
+  $('#eSw').onclick=e=>{const b=e.target.closest('button');if(!b)return;setColor(b.dataset.c,b);$('#eSw .swc').style.background=RB;if(!editing.avatar)$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
+  $('#eName').oninput=()=>{if(!editing.avatar)$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
+  $('#avFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const s=200,cv=document.createElement('canvas');cv.width=cv.height=s;const k=Math.min(img.width,img.height);cv.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,s,s);editing.avatar=cv.toDataURL('image/jpeg',.85);$('#avPrev').innerHTML=avatar(editing);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+  if($('#avClear'))$('#avClear').onclick=()=>{editing.avatar='';$('#avPrev').innerHTML=avatar({...editing,name:$('#eName').value||'?'})};
+  $('#eCancel').onclick=closeEdit;
+  $('#eSave').onclick=()=>{
+    const name=$('#eName').value.trim();if(!name){toast('請先幫角色取名字');return}
+    Object.assign(editing,{name,lines:parse($('#eLines').value),anniv:$('#eAnniv').value.trim()});
+    const i=S.chars.findIndex(x=>x.id===editing.id);if(i>=0)S.chars[i]=editing;else S.chars.push(editing);
+    save();closeEdit();renderAll();toast('已儲存');
+  };
+  if($('#eDel'))$('#eDel').onclick=e=>{
+    if(!armDel){armDel=true;e.target.textContent='再按一次確認刪除';return}
+    S.chars=S.chars.filter(x=>x.id!==editing.id);if(S.pick===editing.id)S.pick='each';save();closeEdit();renderAll();toast('已刪除角色');
+  };
+  $('#editOv').classList.add('on');
+}
+function closeEdit(){$('#editOv').classList.remove('on')}
+
+let bookFilter=null,starOnly=false;
+function renderBook(){
+  if(!S.chars.length){$('#bookChips').innerHTML='';$('#bookStat').textContent='';$('#bookGrid').innerHTML='<p class="empty" style="grid-column:1/-1">先新增角色吧。</p>';return}
+  if(!charById(bookFilter))bookFilter=S.chars[0].id;
+  $('#bookChips').innerHTML=S.chars.map(c=>`<button data-f="${esc(c.id)}" class="${c.id===bookFilter?'on':''}">${esc(c.name)}</button>`).join('');
+  const c=charById(bookFilter),p=pool(c),got=new Map(S.draws.filter(d=>d.charId===c.id&&(d.r||1)===rnd(c)&&!d.anniv).map(d=>[d.key,d]));
+  $('#bookAnniv').innerHTML=S.draws.filter(d=>d.charId===c.id&&d.anniv).map(d=>`<button class="btn ghost" data-a="${d.anniv}">✦ 第 ${d.anniv} 年週年卡</button>`).join('');
+  const n=p.filter(l=>got.has(l.key)).length;
+  const stars=p.filter(l=>l.rarity==='SSR'),sn=stars.filter(l=>got.has(l.key)).length;
+  $('#bookAnniv').insertAdjacentHTML('afterbegin',stars.length?`<button class="starbtn ${starOnly?'on':''}" id="starBtn">✦ 只看星星卡 ${sn} / ${stars.length}</button>`:'');
+  if(!stars.length)starOnly=false;
+  $('#bookStat').textContent=(rnd(c)>1?`第 ${rnd(c)} 輪 · `:'')+`已收集 ${n} / ${GOAL} 張`+(p.length<GOAL?` · 台詞還差 ${GOAL-p.length} 句`:'');
+  if(starOnly){const g=stars.filter(l=>got.has(l.key));$('#bookGrid').innerHTML=g.length?g.map(l=>`<button class="slot SSR" data-k="${esc(l.key)}" style="--c:${esc(c.color)};--dl:${(l.no%7)*.35}s" aria-label="第 ${l.no} 張">${l.no}</button>`).join(''):'<p class="empty" style="grid-column:1/-1">還沒有收集到星星卡，再等等它吧 ✦</p>';return}
+  $('#bookGrid').innerHTML=p.map(l=>{const d=got.get(l.key);return d?`<button class="slot ${l.rarity}" data-k="${esc(l.key)}" style="--c:${esc(c.color)};--dl:${(l.no%7)*.35}s" aria-label="第 ${l.no} 張">${l.no}</button>`:`<span class="slot lock" aria-label="第 ${l.no} 張，尚未收集">${l.no}</span>`}).join('')+Array.from({length:Math.max(0,GOAL-p.length)},(_,i)=>`<span class="slot blank" aria-label="第 ${p.length+i+1} 張，還沒有台詞">${p.length+i+1}</span>`).join('');
+}
+
+function renderSet(){
+  $('#nick').value=S.nick;$('#ntime').value=S.notifyTime;$('#nmode').value=S.notifyMode;$('#wFrom').value=S.winFrom;$('#wTo').value=S.winTo;$('#nFixed').hidden=S.notifyMode!=='fixed';$('#nRand').hidden=S.notifyMode==='fixed';
+  $('#pick').innerHTML=`<option value="each">每個角色每天各抽一張</option><option value="random">每天一張・隨機角色</option>`+S.chars.map(c=>`<option value="${esc(c.id)}">每天一張・只抽 ${esc(c.name)}</option>`).join('');
+  $('#pick').value=S.pick==='each'||charById(S.pick)?S.pick:'random';
+}
+
+function renderAll(){$('#today').textContent=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'short'});renderDraw();renderChars();renderBook();renderSet()}
+function show(v){renderChars();renderBook();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
+
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+$('#addChar').onclick=()=>openEdit();
+$('#charList').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)openEdit(b.dataset.edit)};
+$('#editOv').onclick=e=>{if(e.target.id==='editOv')closeEdit()};
+$('#bookAnniv').onclick=e=>{if(e.target.closest('#starBtn')){starOnly=!starOnly;renderBook();return}const b=e.target.closest('[data-a]');if(!b)return;const d=S.draws.find(x=>x.charId===bookFilter&&x.anniv===+b.dataset.a);if(d)openView(d)};
+$('#bookChips').onclick=e=>{const b=e.target.closest('button');if(b){bookFilter=b.dataset.f;starOnly=false;renderBook()}};
+$('#bookGrid').onclick=e=>{const b=e.target.closest('button.slot');if(!b)return;const bc=charById(bookFilter);const d=S.draws.filter(x=>x.charId===bookFilter&&x.key===b.dataset.k&&(x.r||1)===rnd(bc)).pop();if(!d)return;const l=pool(bc).find(x=>x.key===d.key);if(l)d.no=l.no;openView(d)};
+const openView=d=>{$('#viewSheet').innerHTML=`<div class="card flipped done" style="pointer-events:none">${faceHTML(d)}</div><button class="btn" id="vClose">關閉</button>`;$('#viewOv').classList.add('on');$('#vClose').onclick=()=>$('#viewOv').classList.remove('on')};
+$('#viewOv').onclick=e=>{if(e.target.id==='viewOv'||e.target.id==='viewSheet')$('#viewOv').classList.remove('on')};
+$('#nick').onchange=e=>{S.nick=e.target.value.trim()||'你';save();renderAll();toast('稱呼已更新')};
+$('#ntime').onchange=e=>{S.notifyTime=e.target.value||'08:00';save();toast('通知時間已記下：'+S.notifyTime)};
+$('#nmode').onchange=e=>{S.notifyMode=e.target.value;save();renderSet();toast(S.notifyMode==='fixed'?'改成固定時間':'改成每天隨機時間')};
+$('#wFrom').onchange=e=>{S.winFrom=e.target.value||'09:00';save();toast('已更新')};
+$('#wTo').onchange=e=>{S.winTo=e.target.value||'21:00';save();toast('已更新')};
+$('#pick').onchange=e=>{S.pick=e.target.value;save();renderDraw();toast('已更新')};
+$('#drawChips').onclick=e=>{const b=e.target.closest('[data-dc]');if(b){drawChar=b.dataset.dc;renderDraw()}};
+$('#redo').onclick=()=>{S.draws.filter(d=>d.date===dkey()&&d.anniv).forEach(d=>{const c=charById(d.charId);if(c)c.round=d.anniv});S.draws=S.draws.filter(d=>d.date!==dkey());save();renderAll();show('draw');toast('今天可以重抽了')};
+let armWipe=false;
+$('#wipe').onclick=e=>{if(!armWipe){armWipe=true;e.target.textContent='再按一次確認清除';return}try{localStorage.removeItem(KEY)}catch(x){}location.reload()};
+
+// ---------- push ----------
+const PUSH_URL='https://dear365-push.t316341.workers.dev';
+const pushReady=PUSH_URL.startsWith('https://');
+const isStandalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+let swReg=null;
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function getSub(){if(!swReg)return null;try{return await swReg.pushManager.getSubscription()}catch(e){return null}}
+function targets(){
+  const dc=drawable();
+  if(S.pick==='each')return dc.map(c=>({id:c.id,name:c.name}));
+  const c=charById(S.pick);return c?[{id:c.id,name:c.name}]:[{id:'any',name:'有人'}];
+}
+function drawnToday(){
+  const today=S.draws.filter(d=>d.date===dkey());
+  if(S.pick==='each')return today.map(d=>d.charId);
+  if(charById(S.pick))return today.some(d=>d.charId===S.pick)?[S.pick]:[];
+  return today.length?['any']:[];
+}
+async function syncNow(){
+  const sub=await getSub();if(!sub||!pushReady)return;
+  try{await fetch(PUSH_URL+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,mode:S.notifyMode,time:S.notifyTime,from:S.winFrom,to:S.winTo,targets:targets(),drawnDate:dkey(),drawn:drawnToday()})})}catch(e){}
+}
+let syncT;var syncSoon=()=>{clearTimeout(syncT);syncT=setTimeout(syncNow,800)};
+async function renderPush(){
+  const st=$('#pushState'),bt=$('#pushBtns');
+  if(!pushReady){st.textContent='推播小幫手還沒設定好。';bt.innerHTML='';return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    st.textContent=isIOS&&!isStandalone?'iPhone 要先把這個網頁「加入主畫面」，再從主畫面打開 Dear365，才能開啟通知。':'這個瀏覽器不支援推播通知。';bt.innerHTML='';return}
+  const sub=await getSub();
+  if(sub&&Notification.permission==='granted'){
+    st.textContent=S.notifyMode==='fixed'?`通知已開啟 ✦ 每天 ${S.notifyTime} 收到。`:`通知已開啟 ✦ 每天 ${S.winFrom}–${S.winTo} 之間隨機收到。`;
+    bt.innerHTML='<button class="btn" id="pTest">傳一則測試通知</button><button class="btn ghost" id="pOff">關閉通知</button>';
+    $('#pTest').onclick=async()=>{const c=drawable()[0]||{name:'角色',id:''};try{const r=await (await fetch(PUSH_URL+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),name:c.name,char:c.id})})).json();toast(r.ok?'已送出，等一下就會收到':'送出失敗：'+r.status)}catch(e){toast('連不上推播小幫手')}};
+    $('#pOff').onclick=async()=>{try{await fetch(PUSH_URL+'/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})})}catch(e){}await sub.unsubscribe();toast('已關閉通知');renderPush()};
+  }else if(Notification.permission==='denied'){
+    st.textContent='通知被關掉了。請到手機的「設定 › 通知 › Dear365」把通知打開。';bt.innerHTML='';
+  }else{
+    st.textContent='開啟後，角色會每天傳通知提醒你來翻牌。';
+    bt.innerHTML='<button class="btn" id="pOn">開啟通知</button>';
+    $('#pOn').onclick=async()=>{
+      try{
+        const perm=await Notification.requestPermission();if(perm!=='granted'){renderPush();return}
+        const {key}=await (await fetch(PUSH_URL+'/key')).json();
+        await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+        await syncNow();toast('通知開啟了 ✦');
+      }catch(e){toast('開啟失敗，請再試一次')}
+      renderPush();
+    };
+  }
+}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').then(r=>navigator.serviceWorker.ready).then(r=>{swReg=r;renderPush();syncNow()}).catch(()=>renderPush());
+}else renderPush();
+// open from a notification: ?c=<charId>
+try{const qc=new URLSearchParams(location.search).get('c');if(qc&&charById(qc))drawChar=qc;if(qc!==null)history.replaceState(null,'',location.pathname)}catch(e){}
+
+// ---------- backup ----------
+$('#bkOut').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'Dear365',v:1,at:new Date().toISOString(),data:S})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Dear365-備份-${dkey()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+};
+let pendingImport=null;
+$('#bkIn').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='Dear365'||!j.data||!Array.isArray(j.data.chars))throw 0;
+    pendingImport=j.data;const lab=e.target.closest('label');lab.firstChild.textContent=`確定匯入？（${j.data.chars.length} 個角色，會取代目前資料）`;
+    lab.onclick=ev=>{if(!pendingImport)return;ev.preventDefault();S=Object.assign(S,pendingImport);pendingImport=null;save();renderAll();lab.firstChild.textContent='匯入備份檔';lab.onclick=null;toast('匯入完成')};
+  }catch(x){toast('這不是 Dear365 的備份檔')}
+  e.target.value='';
+};
+
+$('#nmode').addEventListener('change',renderPush);$('#ntime').addEventListener('change',renderPush);$('#wFrom').addEventListener('change',renderPush);$('#wTo').addEventListener('change',renderPush);
+renderAll();
+}
+</script>
+</body>
+</html>
